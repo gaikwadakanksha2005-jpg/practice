@@ -61,6 +61,7 @@ def delete():
     print("Database Connected Successfully")
     cursor = connection.cursor(dictionary =True)
     cursor.execute("DELETE FROM students WHERE id=5")
+    connection.commit()
     cursor.execute("SELECT * FROM students")
     
     students = cursor.fetchall()
