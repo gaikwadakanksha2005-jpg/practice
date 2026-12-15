@@ -1,49 +1,35 @@
-from fastapi import FastAPI
-from pydantic import BaseModel,EmailStr
-import mysql.connector
+@app.post("/register")
+def registration(data:CreateStudent):
+        connection =mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="Mysql@123",
+        database="vadded"
+        )
+        print("Database connected Successfully")
+        cursor = connection.cursor()
 
-app = FastAPI()
-@app.get("/")
-def greet():
-    return{
-        "result:everything is fine"
-    }
-
-class Student(BaseModel):
-    name: str
-    email: EmailStr
-    course: str
-
-@app.post("/insert")
-def insert(data: Student):
-    connect = mysql.connector.connect(
-    host="localhost",
-    user="root",
-    password="Sonu@1234",
-    database="valueadded"
-    )
-
-    print("Database Connected Successfully")
-
-    cursor = connect.cursor()
-
-    query = """
-    INSERT INTO Students(name, email, course)
-    VALUES (%s, %s, %s)
-    """
-
-    values = (data.name,data.email,data.course)
-
-    cursor.execute(query, values)  #cursor can manage  query one at a time
-
-    connect.commit() #save changes
-
-    print("Student Added Successfully")
-
-    cursor.close()
-    connect.close()
-
-    return {
-        "message": "Student added successfully",
         
-    }
+        cursor.execute(
+            "SELECT * FROM students WHERE email = %s",
+            (data.email,)
+        )
+
+        student = cursor.fetchone()
+
+        if student:
+            cursor.close()
+            connection.close()
+            return {"message": "Student already exists"}
+
+        
+        query = "INSERT INTO students(email, psw) VALUES (%s, %s)"
+
+        cursor.execute(query, (data.email, data.psw))
+
+        connection.commit()
+
+        cursor.close()
+        connection.close()
+
+        return {"message": "Student registered successfully"}

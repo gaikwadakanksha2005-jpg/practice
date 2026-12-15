@@ -37,4 +37,3 @@ def mul(data:calcinput):
 def mul(data:calcinput):
     return {"Division":data.a // data.b}
 
-
